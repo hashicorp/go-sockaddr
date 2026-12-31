@@ -467,7 +467,7 @@ func (ipv6 IPv6Addr) NetIPMask() *net.IPMask {
 func (ipv6 IPv6Addr) NetIPNet() *net.IPNet {
 	ipv6net := &net.IPNet{}
 	ipv6net.IP = make(net.IP, IPv6len)
-	copy(ipv6net.IP, *ipv6.NetIP())
+	copy(ipv6net.IP, *bigIntToNetIPv6(ipv6.NetworkAddress()))
 	ipv6net.Mask = *ipv6.NetIPMask()
 	return ipv6net
 }
