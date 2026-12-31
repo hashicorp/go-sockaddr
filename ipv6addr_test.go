@@ -726,3 +726,20 @@ func TestIPv6Attrs(t *testing.T) {
 		t.Fatalf("wrong number of IPv6Attrs: %d vs %d", len(attrs), expectedNumAttrs)
 	}
 }
+
+func TestIPv6Addr_NetIPNet_MasksHostBits(t *testing.T) {
+	for input, expected := range map[string]string{
+		"2001:db8::1/32":      "2001:db8::/32",
+		"2001:db8:abcd::1/64": "2001:db8:abcd::/64",
+		"2001:db8::1/0":       "::/0",
+		"2001:db8::1/128":     "2001:db8::1/128",
+	} {
+		addr, err := sockaddr.NewIPv6Addr(input)
+		if err != nil {
+			t.Fatalf("NewIPv6Addr(%q): %v", input, err)
+		}
+		if got := addr.NetIPNet().String(); got != expected {
+			t.Errorf("NetIPNet() for %q = %q, want %q", input, got, expected)
+		}
+	}
+}
